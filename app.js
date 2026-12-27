@@ -317,16 +317,18 @@
   let searchQuery = "";
 
   // DOM References
-  const appWorkspace = document.getElementById("appWorkspace");
-  const toggleSidebarBtn = document.getElementById("toggleSidebarBtn");
-  const toggleSidebarLabel = document.getElementById("toggleSidebarLabel");
-  const collapseSidebarInnerBtn = document.getElementById("collapseSidebarInnerBtn");
+  const appLayout = document.getElementById("appLayout");
+  const collapseSidebarBtn = document.getElementById("collapseSidebarBtn");
+  const collapseSidebarIcon = document.getElementById("collapseSidebarIcon");
+  const mobileMenuBtn = document.getElementById("mobileMenuBtn");
   const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+  const sidebarAddShopBtn = document.getElementById("sidebarAddShopBtn");
   const shopNav = document.getElementById("shopNav");
   const menuGrid = document.getElementById("menuGrid");
   const emptyState = document.getElementById("emptyState");
   const currentShopTitle = document.getElementById("currentShopTitle");
   const dishCountBadge = document.getElementById("dishCountBadge");
+  const selectedStatBadge = document.getElementById("selectedStatBadge");
   const addDishInShopBtn = document.getElementById("addDishInShopBtn");
 
   const quickAddDishBtn = document.getElementById("quickAddDishBtn");
@@ -337,7 +339,6 @@
   const caregiverModeBtn = document.getElementById("caregiverModeBtn");
   const caregiverBar = document.getElementById("caregiverBar");
   const exitCaregiverBtn = document.getElementById("exitCaregiverBtn");
-  const filterRow = document.getElementById("filterRow");
   const searchInput = document.getElementById("searchInput");
 
   const selectionTray = document.getElementById("selectionTray");
@@ -445,9 +446,8 @@
   }
 
   function applySidebarState() {
-    appWorkspace.classList.toggle("sidebar-collapsed", sidebarCollapsed);
-    toggleSidebarBtn.setAttribute("aria-expanded", String(!sidebarCollapsed));
-    toggleSidebarLabel.textContent = sidebarCollapsed ? "เปิดแถบร้าน" : "ย่อแถบร้าน";
+    appLayout.classList.toggle("sidebar-collapsed", sidebarCollapsed);
+    collapseSidebarIcon.textContent = sidebarCollapsed ? "»" : "◧";
     sidebarBackdrop.classList.toggle("hidden", sidebarCollapsed || !isNarrowScreen());
   }
 
@@ -465,22 +465,25 @@
   function renderShops() {
     shopNav.innerHTML = "";
 
-    const specialTabs = [
-      { id: "all", name: "ทุกร้าน", emoji: "🍽️" },
-      { id: "favorites", name: "เมนูโปรด", emoji: "⭐" },
-    ];
+    const appendSectionLabel = (text) => {
+      const el = document.createElement("div");
+      el.className = "sidebar-section-label";
+      el.textContent = text;
+      shopNav.appendChild(el);
+    };
 
     const appendTab = (tab) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `shop-nav-item${activeShop === tab.id ? " active" : ""}`;
+      btn.title = tab.name;
+      btn.className = `sidebar-item${activeShop === tab.id ? " active" : ""}`;
       const count = countDishesForTab(tab.id);
       btn.innerHTML = `
-        <span class="shop-nav-left">
-          <span class="shop-nav-emoji">${escapeHtml(tab.emoji || "🏪")}</span>
-          <span class="shop-nav-name">${escapeHtml(tab.name)}</span>
+        <span class="sidebar-item-left">
+          <span class="sidebar-item-icon">${escapeHtml(tab.emoji || "🏪")}</span>
+          <span class="sidebar-item-label">${escapeHtml(tab.name)}</span>
         </span>
-        <span class="shop-nav-count">${count}</span>
+        <span class="sidebar-item-count">${count}</span>
       `;
       btn.addEventListener("click", () => {
         activeShop = tab.id;
@@ -493,13 +496,12 @@
       shopNav.appendChild(btn);
     };
 
+    appendSectionLabel("ภาพรวม");
+    appendTab({ id: "all", name: "เมนูทุกร้าน", emoji: "🍽️" });
+    appendTab({ id: "favorites", name: "เมนูโปรดของแม่", emoji: "⭐" });
+
+    appendSectionLabel("ร้านประจำ");
     state.shops.forEach(appendTab);
-
-    const divider = document.createElement("div");
-    divider.className = "shop-nav-divider";
-    shopNav.appendChild(divider);
-
-    specialTabs.forEach(appendTab);
   }
 
   function getFilteredDishes() {
@@ -653,6 +655,7 @@
 
   function renderSelectionTray() {
     const selectedDishes = state.dishes.filter((d) => selectedIds.has(d.id));
+    selectedStatBadge.textContent = `${selectedDishes.length} เมนู`;
     if (selectedDishes.length === 0) {
       selectionTray.classList.add("hidden");
       return;
@@ -736,13 +739,8 @@
   function setCaregiverMode(enabled) {
     caregiverMode = enabled;
     caregiverBar.classList.toggle("hidden", !enabled);
-    filterRow.classList.toggle("hidden", !enabled);
     caregiverModeBtn.classList.toggle("active", enabled);
     caregiverModeBtn.textContent = enabled ? "✓ โหมดคนดูแล" : "⚙️ จัดการ";
-    if (!enabled) {
-      searchQuery = "";
-      searchInput.value = "";
-    }
     renderMenu();
   }
 
@@ -882,9 +880,13 @@
   }
 
   // Event Listeners
-  toggleSidebarBtn.addEventListener("click", () => toggleSidebar());
-  collapseSidebarInnerBtn.addEventListener("click", () => toggleSidebar(true));
+  collapseSidebarBtn.addEventListener("click", () => toggleSidebar());
+  mobileMenuBtn.addEventListener("click", () => toggleSidebar(false));
   sidebarBackdrop.addEventListener("click", () => toggleSidebar(true));
+  sidebarAddShopBtn.addEventListener("click", () => {
+    renderShopManageList();
+    shopModal.classList.remove("hidden");
+  });
   window.addEventListener("resize", applySidebarState);
 
   voiceToggleBtn.addEventListener("click", () => {
