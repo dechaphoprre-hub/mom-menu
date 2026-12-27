@@ -17,6 +17,10 @@
     <!-- Top Header -->
     <header class="app-header">
       <div class="header-left">
+        <button id="toggleSidebarBtn" class="sidebar-toggle-btn no-print" type="button" aria-label="เปิดหรือย่อแถบชื่อร้าน" aria-expanded="true">
+          <span class="sidebar-toggle-icon">☰</span>
+          <span id="toggleSidebarLabel">ย่อแถบร้าน</span>
+        </button>
         <div class="header-greeting">
           <h1 id="appTitle">วันนี้แม่อยากกินอะไรดีครับ?</h1>
           <p class="header-subtitle">แตะที่รูปอาหารที่อยากกินได้เลยครับ</p>
@@ -56,35 +60,48 @@
       </div>
     </section>
 
-    <!-- Shop Navigation -->
-    <nav id="shopNav" class="category-nav no-print" aria-label="ร้านประจำ"></nav>
+    <!-- Sidebar Backdrop (for narrow screens) -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop hidden no-print"></div>
 
-    <!-- Optional Search Filter (Shown in Caregiver Mode) -->
-    <div id="filterRow" class="filter-row hidden no-print">
-      <div class="search-box">
-        <span class="search-icon">🔍</span>
-        <input id="searchInput" type="search" placeholder="ค้นหาชื่ออาหาร หรือชื่อร้านประจำ..." />
+    <!-- Main Workspace: Collapsible Left Shop Sidebar + Menu Content -->
+    <div id="appWorkspace" class="app-workspace">
+      <aside id="shopSidebar" class="shop-sidebar no-print" aria-label="เมนูร้านประจำ">
+        <div class="sidebar-header">
+          <span class="sidebar-title">🏪 ร้านประจำ</span>
+          <button id="collapseSidebarInnerBtn" class="sidebar-collapse-btn" type="button" title="ย่อแถบร้าน">◀ ย่อ</button>
+        </div>
+        <nav id="shopNav" class="shop-nav-list" aria-label="รายชื่อร้านประจำ"></nav>
+      </aside>
+
+      <div class="workspace-content">
+        <!-- Optional Search Filter (Shown in Caregiver Mode) -->
+        <div id="filterRow" class="filter-row hidden no-print">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input id="searchInput" type="search" placeholder="ค้นหาชื่ออาหาร หรือชื่อร้านประจำ..." />
+          </div>
+        </div>
+
+        <!-- Main Menu Grid -->
+        <main class="menu-main">
+          <div class="section-heading">
+            <h2 id="currentShopTitle">ทั้งหมด</h2>
+            <div class="section-heading-right">
+              <span id="dishCountBadge" class="count-badge">0 เมนู</span>
+              <button id="addDishInShopBtn" class="btn btn-secondary btn-sm no-print" type="button">＋ เพิ่มเมนูในร้านนี้</button>
+            </div>
+          </div>
+
+          <div id="menuGrid" class="menu-grid" role="list"></div>
+
+          <div id="emptyState" class="empty-state hidden">
+            <div class="empty-icon">🍽️</div>
+            <p class="empty-title">ยังไม่มีเมนูในหมวดนี้</p>
+            <p class="empty-desc">กดปุ่ม "＋ เพิ่มเมนู" ด้านบนเพื่อเพิ่มเมนูโปรดของแม่ได้เลยครับ</p>
+          </div>
+        </main>
       </div>
     </div>
-
-    <!-- Main Menu Grid -->
-    <main class="menu-main">
-      <div class="section-heading">
-        <h2 id="currentShopTitle">ทั้งหมด</h2>
-        <div class="section-heading-right">
-          <span id="dishCountBadge" class="count-badge">0 เมนู</span>
-          <button id="addDishInShopBtn" class="btn btn-secondary btn-sm no-print" type="button">＋ เพิ่มเมนูในร้านนี้</button>
-        </div>
-      </div>
-
-      <div id="menuGrid" class="menu-grid" role="list"></div>
-
-      <div id="emptyState" class="empty-state hidden">
-        <div class="empty-icon">🍽️</div>
-        <p class="empty-title">ยังไม่มีเมนูในหมวดนี้</p>
-        <p class="empty-desc">กดปุ่ม "⚙️ จัดการเมนู" ด้านบนเพื่อเพิ่มเมนูโปรดของแม่ได้เลยครับ</p>
-      </div>
-    </main>
   </div>
 
   <!-- Bottom Selection Tray (What Mom Picked Today) -->
