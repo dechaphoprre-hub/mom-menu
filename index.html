@@ -24,12 +24,15 @@
       </div>
 
       <div class="header-actions no-print">
+        <button id="quickAddDishBtn" class="btn btn-primary header-add-btn" type="button">
+          ＋ เพิ่มเมนู
+        </button>
         <button id="voiceToggleBtn" class="icon-pill-btn" type="button" title="เปิดหรือปิดเสียงอ่านชื่ออาหาร">
           <span id="voiceToggleIcon">🔊</span>
-          <span id="voiceToggleLabel">อ่านออกเสียง: เปิด</span>
+          <span id="voiceToggleLabel">เสียงอ่าน: เปิด</span>
         </button>
         <button id="caregiverModeBtn" class="caregiver-btn" type="button">
-          ⚙️ จัดการเมนู
+          ⚙️ จัดการ
         </button>
       </div>
     </header>
@@ -42,7 +45,7 @@
       </div>
       <div class="caregiver-bar-actions">
         <button id="addDishBtn" class="btn btn-primary" type="button">＋ เพิ่มเมนูใหม่</button>
-        <button id="manageCategoriesBtn" class="btn btn-secondary" type="button">📂 จัดการหมวดหมู่</button>
+        <button id="manageShopsBtn" class="btn btn-secondary" type="button">🏪 จัดการร้านประจำ</button>
         <button id="printMenuBtn" class="btn btn-secondary" type="button">🖨️ พิมพ์เมนู</button>
         <button id="exportDataBtn" class="btn btn-secondary" type="button">💾 สำรองข้อมูล</button>
         <label class="btn btn-secondary file-btn">
@@ -53,25 +56,25 @@
       </div>
     </section>
 
-    <!-- Category Navigation -->
-    <nav id="categoryNav" class="category-nav no-print" aria-label="หมวดหมู่อาหาร"></nav>
+    <!-- Shop Navigation -->
+    <nav id="shopNav" class="category-nav no-print" aria-label="ร้านประจำ"></nav>
 
-    <!-- Optional Restaurant Filter (Shown in Caregiver Mode or when toggled) -->
+    <!-- Optional Search Filter (Shown in Caregiver Mode) -->
     <div id="filterRow" class="filter-row hidden no-print">
       <div class="search-box">
         <span class="search-icon">🔍</span>
         <input id="searchInput" type="search" placeholder="ค้นหาชื่ออาหาร หรือชื่อร้านประจำ..." />
       </div>
-      <select id="restaurantFilter" class="select-input" aria-label="กรองตามร้านประจำ">
-        <option value="">ทุกร้านประจำ</option>
-      </select>
     </div>
 
     <!-- Main Menu Grid -->
     <main class="menu-main">
       <div class="section-heading">
-        <h2 id="currentCategoryTitle">ทั้งหมด</h2>
-        <span id="dishCountBadge" class="count-badge">0 เมนู</span>
+        <h2 id="currentShopTitle">ทั้งหมด</h2>
+        <div class="section-heading-right">
+          <span id="dishCountBadge" class="count-badge">0 เมนู</span>
+          <button id="addDishInShopBtn" class="btn btn-secondary btn-sm no-print" type="button">＋ เพิ่มเมนูในร้านนี้</button>
+        </div>
       </div>
 
       <div id="menuGrid" class="menu-grid" role="list"></div>
@@ -131,14 +134,24 @@
 
         <div class="form-row">
           <div class="form-group">
-            <label for="dishCategoryInput">หมวดหมู่ <span class="required">*</span></label>
-            <select id="dishCategoryInput" required></select>
+            <label for="dishShopInput">ร้านประจำ <span class="required">*</span></label>
+            <select id="dishShopInput" required></select>
           </div>
           <div class="form-group">
-            <label for="dishRestaurantInput">ร้านประจำ <span class="required">*</span></label>
-            <input id="dishRestaurantInput" type="text" required list="restaurantSuggestions" placeholder="เช่น ร้านเจ๊หมวย ปากซอย" />
-            <datalist id="restaurantSuggestions"></datalist>
+            <label for="dishTypeInput">ประเภทอาหาร (ไม่บังคับ)</label>
+            <select id="dishTypeInput">
+              <option value="ข้าว / จานเดียว">🍚 ข้าว / จานเดียว</option>
+              <option value="เส้น / ก๋วยเตี๋ยว">🍜 เส้น / ก๋วยเตี๋ยว</option>
+              <option value="กับข้าว / ของทอด">🍲 กับข้าว / ของทอด</option>
+              <option value="ขนม / ของกินเล่น">🍮 ขนม / ของกินเล่น</option>
+              <option value="เครื่องดื่ม">🥤 เครื่องดื่ม</option>
+            </select>
           </div>
+        </div>
+
+        <div id="newShopInlineGroup" class="form-group hidden">
+          <label for="newShopInlineName">ชื่อร้านใหม่ <span class="required">*</span></label>
+          <input id="newShopInlineName" type="text" placeholder="เช่น ร้านข้าวมันไก่หน้าปากซอย" />
         </div>
 
         <div class="form-group">
@@ -190,19 +203,19 @@
     </div>
   </div>
 
-  <!-- Modal: Manage Categories -->
-  <div id="categoryModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="categoryModalTitle">
+  <!-- Modal: Manage Shops -->
+  <div id="shopModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="shopModalTitle">
     <div class="modal-card modal-card-md">
       <div class="modal-header">
-        <h3 id="categoryModalTitle">จัดการหมวดหมู่อาหาร</h3>
-        <button class="modal-close" data-close-modal="categoryModal" type="button" aria-label="ปิด">✕</button>
+        <h3 id="shopModalTitle">จัดการร้านประจำ</h3>
+        <button class="modal-close" data-close-modal="shopModal" type="button" aria-label="ปิด">✕</button>
       </div>
       <div class="modal-body form-stack">
-        <div id="categoryManageList" class="category-manage-list"></div>
-        <form id="addCategoryForm" class="add-category-row">
-          <input id="newCatEmoji" type="text" maxlength="4" placeholder="🍽️" class="emoji-input" />
-          <input id="newCatName" type="text" required placeholder="ชื่อหมวดใหม่ เช่น ขนมไทย" />
-          <button type="submit" class="btn btn-primary">เพิ่มหมวด</button>
+        <div id="shopManageList" class="category-manage-list"></div>
+        <form id="addShopForm" class="add-category-row">
+          <input id="newShopEmoji" type="text" maxlength="4" placeholder="🏪" class="emoji-input" />
+          <input id="newShopName" type="text" required placeholder="ชื่อร้านใหม่ เช่น ตลาดเช้า" />
+          <button type="submit" class="btn btn-primary">เพิ่มร้าน</button>
         </form>
       </div>
     </div>
