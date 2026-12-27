@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="เมนูของแม่" />
+  <title>เมนูอาหารของแม่</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="header-greeting">
+          <h1 id="appTitle">วันนี้แม่อยากกินอะไรดีครับ?</h1>
+          <p class="header-subtitle">แตะที่รูปอาหารที่อยากกินได้เลยครับ</p>
+        </div>
+      </div>
+
+      <div class="header-actions no-print">
+        <button id="voiceToggleBtn" class="icon-pill-btn" type="button" title="เปิดหรือปิดเสียงอ่านชื่ออาหาร">
+          <span id="voiceToggleIcon">🔊</span>
+          <span id="voiceToggleLabel">อ่านออกเสียง: เปิด</span>
+        </button>
+        <button id="caregiverModeBtn" class="caregiver-btn" type="button">
+          ⚙️ จัดการเมนู
+        </button>
+      </div>
+    </header>
+
+    <!-- Caregiver Toolbar (Visible only in Caregiver Mode) -->
+    <section id="caregiverBar" class="caregiver-bar hidden no-print" aria-label="แถบเครื่องมือสำหรับคนดูแล">
+      <div class="caregiver-bar-info">
+        <span class="caregiver-badge">โหมดคนดูแล</span>
+        <span>เพิ่ม แก้ไข หรือใส่รูปอาหารจริงจากร้านประจำของแม่ได้ที่นี่</span>
+      </div>
+      <div class="caregiver-bar-actions">
+        <button id="addDishBtn" class="btn btn-primary" type="button">＋ เพิ่มเมนูใหม่</button>
+        <button id="manageCategoriesBtn" class="btn btn-secondary" type="button">📂 จัดการหมวดหมู่</button>
+        <button id="printMenuBtn" class="btn btn-secondary" type="button">🖨️ พิมพ์เมนู</button>
+        <button id="exportDataBtn" class="btn btn-secondary" type="button">💾 สำรองข้อมูล</button>
+        <label class="btn btn-secondary file-btn">
+          📥 นำเข้าข้อมูล
+          <input id="importDataInput" type="file" accept="application/json" hidden />
+        </label>
+        <button id="exitCaregiverBtn" class="btn btn-outline" type="button">กลับหน้าแม่</button>
+      </div>
+    </section>
+
+    <!-- Category Navigation -->
+    <nav id="categoryNav" class="category-nav no-print" aria-label="หมวดหมู่อาหาร"></nav>
+
+    <!-- Optional Restaurant Filter (Shown in Caregiver Mode or when toggled) -->
+    <div id="filterRow" class="filter-row hidden no-print">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input id="searchInput" type="search" placeholder="ค้นหาชื่ออาหาร หรือชื่อร้านประจำ..." />
+      </div>
+      <select id="restaurantFilter" class="select-input" aria-label="กรองตามร้านประจำ">
+        <option value="">ทุกร้านประจำ</option>
+      </select>
+    </div>
+
+    <!-- Main Menu Grid -->
+    <main class="menu-main">
+      <div class="section-heading">
+        <h2 id="currentCategoryTitle">ทั้งหมด</h2>
+        <span id="dishCountBadge" class="count-badge">0 เมนู</span>
+      </div>
+
+      <div id="menuGrid" class="menu-grid" role="list"></div>
+
+      <div id="emptyState" class="empty-state hidden">
+        <div class="empty-icon">🍽️</div>
+        <p class="empty-title">ยังไม่มีเมนูในหมวดนี้</p>
+        <p class="empty-desc">กดปุ่ม "⚙️ จัดการเมนู" ด้านบนเพื่อเพิ่มเมนูโปรดของแม่ได้เลยครับ</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Bottom Selection Tray (What Mom Picked Today) -->
+  <aside id="selectionTray" class="selection-tray hidden no-print" aria-live="polite">
+    <div class="tray-summary">
+      <div class="tray-title-row">
+        <span class="tray-badge" id="selectedCountBadge">0</span>
+        <strong>เมนูที่แม่เลือกวันนี้</strong>
+      </div>
+      <div id="selectedPreviewList" class="tray-chips"></div>
+    </div>
+    <div class="tray-actions">
+      <button id="viewOrderBtn" class="btn btn-success btn-lg" type="button">ดูรายการสั่งซื้อ</button>
+      <button id="clearSelectionBtn" class="btn btn-ghost" type="button">ล้าง</button>
+    </div>
+  </aside>
+
+  <!-- Modal: View Selected Order Summary (For Caregiver / Buying) -->
+  <div id="orderModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
+    <div class="modal-card modal-card-md">
+      <div class="modal-header">
+        <h3 id="orderModalTitle">รายการที่แม่เลือกวันนี้</h3>
+        <button class="modal-close" data-close-modal="orderModal" type="button" aria-label="ปิด">✕</button>
+      </div>
+      <div id="orderModalBody" class="modal-body"></div>
+      <div class="modal-footer">
+        <button id="copyOrderBtn" class="btn btn-primary btn-lg" type="button">📋 คัดลอกส่ง LINE</button>
+        <button id="clearAndCloseOrderBtn" class="btn btn-outline" type="button">ล้างรายการทั้งหมด</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Dish -->
+  <div id="dishModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="dishModalTitle">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <h3 id="dishModalTitle">เพิ่มเมนูใหม่</h3>
+        <button class="modal-close" data-close-modal="dishModal" type="button" aria-label="ปิด">✕</button>
+      </div>
+      <form id="dishForm" class="modal-body form-stack">
+        <input type="hidden" id="dishIdInput" />
+
+        <div class="form-group">
+          <label for="dishNameInput">ชื่ออาหาร <span class="required">*</span></label>
+          <input id="dishNameInput" type="text" required placeholder="เช่น ข้าวมันไก่ต้ม ไม่เอาหนัง" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="dishCategoryInput">หมวดหมู่ <span class="required">*</span></label>
+            <select id="dishCategoryInput" required></select>
+          </div>
+          <div class="form-group">
+            <label for="dishRestaurantInput">ร้านประจำ <span class="required">*</span></label>
+            <input id="dishRestaurantInput" type="text" required list="restaurantSuggestions" placeholder="เช่น ร้านเจ๊หมวย ปากซอย" />
+            <datalist id="restaurantSuggestions"></datalist>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="dishNoteInput">รายละเอียดที่แม่ชอบ / วิธีสั่ง (สำหรับคนไปซื้อ)</label>
+          <input id="dishNoteInput" type="text" placeholder="เช่น ไม่เผ็ด, สับละเอียด, แยกน้ำซุป, ไม่ใส่ผักชี" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="dishEmojiInput">ไอคอนสำรอง (กรณีไม่มีรูปถ่าย)</label>
+            <input id="dishEmojiInput" type="text" maxlength="4" placeholder="🍛" />
+          </div>
+          <div class="form-group checkbox-group">
+            <label class="checkbox-label">
+              <input id="dishFavoriteInput" type="checkbox" />
+              <span>⭐ ปักหมุดเป็นเมนูโปรดที่แม่กินบ่อย</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>รูปอาหารจริง (แนะนำมาก จะช่วยให้คุณแม่จำและเลือกได้ง่ายขึ้น)</label>
+          <div class="photo-upload-box">
+            <div id="dishPhotoPreview" class="photo-preview">
+              <span class="photo-preview-placeholder">ยังไม่ได้เลือกรูป</span>
+            </div>
+            <div class="photo-upload-actions">
+              <div class="photo-btn-row">
+                <label class="btn btn-primary file-btn">
+                  📸 ถ่ายรูปด้วยกล้อง
+                  <input id="dishCameraInput" type="file" accept="image/*" capture="environment" hidden />
+                </label>
+                <label class="btn btn-secondary file-btn">
+                  🖼️ เลือกจากอัลบั้ม
+                  <input id="dishPhotoInput" type="file" accept="image/*" hidden />
+                </label>
+              </div>
+              <button id="removePhotoBtn" class="btn btn-ghost hidden" type="button">ลบรูปออก</button>
+              <small class="help-text">ระบบจะย่อขนาดรูปให้อัตโนมัติเพื่อให้เก็บใน iPad ได้หลายสิบเมนู</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="dishModal">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary btn-lg">บันทึกเมนู</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Manage Categories -->
+  <div id="categoryModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="categoryModalTitle">
+    <div class="modal-card modal-card-md">
+      <div class="modal-header">
+        <h3 id="categoryModalTitle">จัดการหมวดหมู่อาหาร</h3>
+        <button class="modal-close" data-close-modal="categoryModal" type="button" aria-label="ปิด">✕</button>
+      </div>
+      <div class="modal-body form-stack">
+        <div id="categoryManageList" class="category-manage-list"></div>
+        <form id="addCategoryForm" class="add-category-row">
+          <input id="newCatEmoji" type="text" maxlength="4" placeholder="🍽️" class="emoji-input" />
+          <input id="newCatName" type="text" required placeholder="ชื่อหมวดใหม่ เช่น ขนมไทย" />
+          <button type="submit" class="btn btn-primary">เพิ่มหมวด</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Quick Camera Input for 1-tap photo capture on iPad -->
+  <input id="quickCameraInput" type="file" accept="image/*" capture="environment" hidden />
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
