@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="เมนูของแม่" />
   <title>เมนูอาหารของแม่</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -13,90 +13,114 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Top Header -->
-    <header class="app-header">
-      <div class="header-left">
-        <button id="toggleSidebarBtn" class="sidebar-toggle-btn no-print" type="button" aria-label="เปิดหรือย่อแถบชื่อร้าน" aria-expanded="true">
-          <span class="sidebar-toggle-icon">☰</span>
-          <span id="toggleSidebarLabel">ย่อแถบร้าน</span>
-        </button>
-        <div class="header-greeting">
-          <h1 id="appTitle">วันนี้แม่อยากกินอะไรดีครับ?</h1>
-          <p class="header-subtitle">แตะที่รูปอาหารที่อยากกินได้เลยครับ</p>
+  <!-- Sidebar Backdrop (for narrow screens) -->
+  <div id="sidebarBackdrop" class="sidebar-backdrop hidden no-print"></div>
+
+  <div id="appLayout" class="app-layout">
+    <!-- Full-Height Dark Navy Collapsible Left Sidebar -->
+    <aside id="shopSidebar" class="shop-sidebar no-print" aria-label="เมนูร้านประจำ">
+      <div class="sidebar-brand">
+        <div class="brand-left">
+          <div class="brand-logo" aria-hidden="true">🍽️</div>
+          <div class="brand-text">
+            <div class="brand-title">เมนูของแม่</div>
+            <div class="brand-subtitle">ร้านประจำทั้งหมด</div>
+          </div>
         </div>
-      </div>
-
-      <div class="header-actions no-print">
-        <button id="quickAddDishBtn" class="btn btn-primary header-add-btn" type="button">
-          ＋ เพิ่มเมนู
-        </button>
-        <button id="voiceToggleBtn" class="icon-pill-btn" type="button" title="เปิดหรือปิดเสียงอ่านชื่ออาหาร">
-          <span id="voiceToggleIcon">🔊</span>
-          <span id="voiceToggleLabel">เสียงอ่าน: เปิด</span>
-        </button>
-        <button id="caregiverModeBtn" class="caregiver-btn" type="button">
-          ⚙️ จัดการ
+        <button id="collapseSidebarBtn" class="sidebar-icon-btn" type="button" title="ย่อหรือขยายแถบเมนู" aria-label="ย่อหรือขยายแถบเมนู">
+          <span id="collapseSidebarIcon">◧</span>
         </button>
       </div>
-    </header>
 
-    <!-- Caregiver Toolbar (Visible only in Caregiver Mode) -->
-    <section id="caregiverBar" class="caregiver-bar hidden no-print" aria-label="แถบเครื่องมือสำหรับคนดูแล">
-      <div class="caregiver-bar-info">
-        <span class="caregiver-badge">โหมดคนดูแล</span>
-        <span>เพิ่ม แก้ไข หรือใส่รูปอาหารจริงจากร้านประจำของแม่ได้ที่นี่</span>
+      <nav id="shopNav" class="sidebar-nav" aria-label="รายชื่อร้านประจำ"></nav>
+
+      <div class="sidebar-footer">
+        <button id="sidebarAddShopBtn" class="sidebar-add-btn" type="button" title="จัดการหรือเพิ่มร้านประจำ">
+          <span class="sidebar-item-icon">＋</span>
+          <span class="sidebar-item-label">เพิ่มร้านประจำ</span>
+        </button>
       </div>
-      <div class="caregiver-bar-actions">
-        <button id="addDishBtn" class="btn btn-primary" type="button">＋ เพิ่มเมนูใหม่</button>
-        <button id="manageShopsBtn" class="btn btn-secondary" type="button">🏪 จัดการร้านประจำ</button>
-        <button id="printMenuBtn" class="btn btn-secondary" type="button">🖨️ พิมพ์เมนู</button>
-        <button id="exportDataBtn" class="btn btn-secondary" type="button">💾 สำรองข้อมูล</button>
-        <label class="btn btn-secondary file-btn">
-          📥 นำเข้าข้อมูล
-          <input id="importDataInput" type="file" accept="application/json" hidden />
-        </label>
-        <button id="exitCaregiverBtn" class="btn btn-outline" type="button">กลับหน้าแม่</button>
-      </div>
-    </section>
+    </aside>
 
-    <!-- Sidebar Backdrop (for narrow screens) -->
-    <div id="sidebarBackdrop" class="sidebar-backdrop hidden no-print"></div>
-
-    <!-- Main Workspace: Collapsible Left Shop Sidebar + Menu Content -->
-    <div id="appWorkspace" class="app-workspace">
-      <aside id="shopSidebar" class="shop-sidebar no-print" aria-label="เมนูร้านประจำ">
-        <div class="sidebar-header">
-          <span class="sidebar-title">🏪 ร้านประจำ</span>
-          <button id="collapseSidebarInnerBtn" class="sidebar-collapse-btn" type="button" title="ย่อแถบร้าน">◀ ย่อ</button>
-        </div>
-        <nav id="shopNav" class="shop-nav-list" aria-label="รายชื่อร้านประจำ"></nav>
-      </aside>
-
-      <div class="workspace-content">
-        <!-- Optional Search Filter (Shown in Caregiver Mode) -->
-        <div id="filterRow" class="filter-row hidden no-print">
-          <div class="search-box">
-            <span class="search-icon">🔍</span>
-            <input id="searchInput" type="search" placeholder="ค้นหาชื่ออาหาร หรือชื่อร้านประจำ..." />
+    <!-- Right Main Area -->
+    <div class="main-panel">
+      <!-- Sticky White Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" class="mobile-menu-btn no-print" type="button" aria-label="เปิดแถบร้านประจำ">
+            ☰
+          </button>
+          <div class="topbar-title-group">
+            <div class="topbar-breadcrumb">วันนี้แม่อยากกินอะไรดีครับ?</div>
+            <h1 id="currentShopTitle" class="topbar-title">ร้านครัว ฉวาง/ดาวใต้</h1>
           </div>
         </div>
 
-        <!-- Main Menu Grid -->
-        <main class="menu-main">
-          <div class="section-heading">
-            <h2 id="currentShopTitle">ทั้งหมด</h2>
-            <div class="section-heading-right">
-              <span id="dishCountBadge" class="count-badge">0 เมนู</span>
-              <button id="addDishInShopBtn" class="btn btn-secondary btn-sm no-print" type="button">＋ เพิ่มเมนูในร้านนี้</button>
+        <div class="topbar-actions no-print">
+          <button id="quickAddDishBtn" class="btn btn-primary topbar-btn" type="button">
+            ＋ เพิ่มเมนู
+          </button>
+          <button id="voiceToggleBtn" class="icon-pill-btn" type="button" title="เปิดหรือปิดเสียงอ่านชื่ออาหาร">
+            <span id="voiceToggleIcon">🔊</span>
+            <span id="voiceToggleLabel">เสียงอ่าน: เปิด</span>
+          </button>
+          <button id="caregiverModeBtn" class="caregiver-btn" type="button">
+            ⚙️ จัดการ
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Scrollable Content -->
+      <div class="content-body">
+        <!-- Caregiver Toolbar (Visible only in Caregiver Mode) -->
+        <section id="caregiverBar" class="caregiver-bar hidden no-print" aria-label="แถบเครื่องมือสำหรับคนดูแล">
+          <div class="caregiver-bar-info">
+            <span class="caregiver-badge">โหมดคนดูแล</span>
+            <span>เพิ่ม แก้ไข หรือถ่ายรูปอาหารจริงจากร้านประจำของแม่ได้ที่นี่</span>
+          </div>
+          <div class="caregiver-bar-actions">
+            <button id="addDishBtn" class="btn btn-primary" type="button">＋ เพิ่มเมนูใหม่</button>
+            <button id="manageShopsBtn" class="btn btn-secondary" type="button">🏪 จัดการร้านประจำ</button>
+            <button id="printMenuBtn" class="btn btn-secondary" type="button">🖨️ พิมพ์เมนู</button>
+            <button id="exportDataBtn" class="btn btn-secondary" type="button">💾 สำรองข้อมูล</button>
+            <label class="btn btn-secondary file-btn">
+              📥 นำเข้าข้อมูล
+              <input id="importDataInput" type="file" accept="application/json" hidden />
+            </label>
+            <button id="exitCaregiverBtn" class="btn btn-outline" type="button">กลับหน้าแม่</button>
+          </div>
+        </section>
+
+        <!-- Summary & Search Strip (inspired by reference banner) -->
+        <div class="summary-strip no-print">
+          <div class="summary-stats">
+            <div class="stat-pill">
+              <span class="stat-label">เมนูในหน้านี้</span>
+              <strong id="dishCountBadge" class="stat-value">0 เมนู</strong>
+            </div>
+            <div class="stat-pill stat-pill-accent">
+              <span class="stat-label">แม่เลือกแล้ว</span>
+              <strong id="selectedStatBadge" class="stat-value">0 เมนู</strong>
             </div>
           </div>
+          <div class="summary-actions">
+            <button id="addDishInShopBtn" class="btn btn-light-solid" type="button">＋ เพิ่มเมนูในร้านนี้</button>
+          </div>
+        </div>
 
+        <!-- Search Input -->
+        <div class="search-bar-wrap no-print">
+          <span class="search-icon">🔍</span>
+          <input id="searchInput" type="search" placeholder="ค้นหาชื่ออาหาร หรือชื่อร้านประจำ..." />
+        </div>
+
+        <!-- Menu Cards Grid -->
+        <main class="menu-main">
           <div id="menuGrid" class="menu-grid" role="list"></div>
 
           <div id="emptyState" class="empty-state hidden">
             <div class="empty-icon">🍽️</div>
-            <p class="empty-title">ยังไม่มีเมนูในหมวดนี้</p>
+            <p class="empty-title">ยังไม่มีเมนูในร้านนี้</p>
             <p class="empty-desc">กดปุ่ม "＋ เพิ่มเมนู" ด้านบนเพื่อเพิ่มเมนูโปรดของแม่ได้เลยครับ</p>
           </div>
         </main>
@@ -119,7 +143,7 @@
     </div>
   </aside>
 
-  <!-- Modal: View Selected Order Summary (For Caregiver / Buying) -->
+  <!-- Modal: View Selected Order Summary -->
   <div id="orderModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
     <div class="modal-card modal-card-md">
       <div class="modal-header">
