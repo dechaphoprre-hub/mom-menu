@@ -80,6 +80,11 @@ h1, h2, h3, button, .dish-name, .cat-tab {
   flex-wrap: wrap;
 }
 
+.header-add-btn {
+  border-radius: 999px;
+  padding: 10px 18px;
+}
+
 .icon-pill-btn,
 .caregiver-btn {
   display: inline-flex;
@@ -248,7 +253,39 @@ h1, h2, h3, button, .dish-name, .cat-tab {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-bottom: 16px;
+}
+
+.section-heading-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-sm {
+  padding: 7px 14px;
+  font-size: 0.95rem;
+}
+
+.dish-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.dish-type-tag {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 500;
 }
 
 .section-heading h2 {
