@@ -308,6 +308,7 @@
 
   let state = loadState();
   let activeShop = "chawang"; // shopId | 'all' | 'favorites'
+  let sidebarCollapsed = window.innerWidth <= 820;
   let caregiverMode = false;
   let voiceEnabled = true;
   let selectedIds = new Set();
@@ -316,6 +317,11 @@
   let searchQuery = "";
 
   // DOM References
+  const appWorkspace = document.getElementById("appWorkspace");
+  const toggleSidebarBtn = document.getElementById("toggleSidebarBtn");
+  const toggleSidebarLabel = document.getElementById("toggleSidebarLabel");
+  const collapseSidebarInnerBtn = document.getElementById("collapseSidebarInnerBtn");
+  const sidebarBackdrop = document.getElementById("sidebarBackdrop");
   const shopNav = document.getElementById("shopNav");
   const menuGrid = document.getElementById("menuGrid");
   const emptyState = document.getElementById("emptyState");
@@ -434,27 +440,66 @@
     return getShopById(shopId)?.name || "ร้านประจำ";
   }
 
+  function isNarrowScreen() {
+    return window.innerWidth <= 820;
+  }
+
+  function applySidebarState() {
+    appWorkspace.classList.toggle("sidebar-collapsed", sidebarCollapsed);
+    toggleSidebarBtn.setAttribute("aria-expanded", String(!sidebarCollapsed));
+    toggleSidebarLabel.textContent = sidebarCollapsed ? "เปิดแถบร้าน" : "ย่อแถบร้าน";
+    sidebarBackdrop.classList.toggle("hidden", sidebarCollapsed || !isNarrowScreen());
+  }
+
+  function toggleSidebar(forceCollapsed = null) {
+    sidebarCollapsed = forceCollapsed !== null ? forceCollapsed : !sidebarCollapsed;
+    applySidebarState();
+  }
+
+  function countDishesForTab(tabId) {
+    if (tabId === "all") return state.dishes.length;
+    if (tabId === "favorites") return state.dishes.filter((d) => d.favorite).length;
+    return state.dishes.filter((d) => d.shopId === tabId).length;
+  }
+
   function renderShops() {
     shopNav.innerHTML = "";
 
-    const tabs = [
-      ...state.shops,
+    const specialTabs = [
       { id: "all", name: "ทุกร้าน", emoji: "🍽️" },
       { id: "favorites", name: "เมนูโปรด", emoji: "⭐" },
     ];
 
-    tabs.forEach((tab) => {
+    const appendTab = (tab) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `cat-tab${activeShop === tab.id ? " active" : ""}`;
-      btn.innerHTML = `<span class="cat-tab-emoji">${escapeHtml(tab.emoji || "🏪")}</span><span>${escapeHtml(tab.name)}</span>`;
+      btn.className = `shop-nav-item${activeShop === tab.id ? " active" : ""}`;
+      const count = countDishesForTab(tab.id);
+      btn.innerHTML = `
+        <span class="shop-nav-left">
+          <span class="shop-nav-emoji">${escapeHtml(tab.emoji || "🏪")}</span>
+          <span class="shop-nav-name">${escapeHtml(tab.name)}</span>
+        </span>
+        <span class="shop-nav-count">${count}</span>
+      `;
       btn.addEventListener("click", () => {
         activeShop = tab.id;
         renderShops();
         renderMenu();
+        if (isNarrowScreen()) {
+          toggleSidebar(true);
+        }
       });
       shopNav.appendChild(btn);
-    });
+    };
+
+    state.shops.forEach(appendTab);
+
+    const divider = document.createElement("div");
+    divider.className = "shop-nav-divider";
+    shopNav.appendChild(divider);
+
+    specialTabs.forEach(appendTab);
   }
 
   function getFilteredDishes() {
@@ -583,6 +628,7 @@
             state.dishes = state.dishes.filter((d) => d.id !== dish.id);
             selectedIds.delete(dish.id);
             saveState();
+            renderShops();
             renderMenu();
             renderSelectionTray();
             showToast("ลบเมนูเรียบร้อยแล้ว");
@@ -836,6 +882,11 @@
   }
 
   // Event Listeners
+  toggleSidebarBtn.addEventListener("click", () => toggleSidebar());
+  collapseSidebarInnerBtn.addEventListener("click", () => toggleSidebar(true));
+  sidebarBackdrop.addEventListener("click", () => toggleSidebar(true));
+  window.addEventListener("resize", applySidebarState);
+
   voiceToggleBtn.addEventListener("click", () => {
     voiceEnabled = !voiceEnabled;
     voiceToggleIcon.textContent = voiceEnabled ? "🔊" : "🔇";
@@ -1046,6 +1097,7 @@
   });
 
   // Initial Render
+  applySidebarState();
   renderShops();
   renderMenu();
   renderSelectionTray();
