@@ -1,54 +1,58 @@
 (() => {
-  const STORAGE_KEY = "mom_food_menu_v2";
+  const STORAGE_KEY = "mom_food_menu_v3";
 
-  const DEFAULT_CATEGORIES = [
-    { id: "rice", name: "ข้าว / จานเดียว", emoji: "🍚" },
-    { id: "noodle", name: "เส้น / ก๋วยเตี๋ยว", emoji: "🍜" },
-    { id: "sidedish", name: "กับข้าว / ของทอด", emoji: "🍲" },
-    { id: "snack", name: "ขนม / ของกินเล่น", emoji: "🍮" },
-    { id: "drink", name: "เครื่องดื่ม", emoji: "🥤" },
+  const DEFAULT_SHOPS = [
+    { id: "chawang", name: "ร้านครัว ฉวาง/ดาวใต้", emoji: "🍛" },
+    { id: "khunya", name: "ร้านคุณยา", emoji: "🍮" },
+    { id: "jemuay", name: "ร้านเจ๊หมวย ศรีเพชร", emoji: "🥣" },
+    { id: "fishnoodle", name: "ร้านก๋วยเตี๋ยวปลา ศรีเพชร", emoji: "🍜" },
+    { id: "radna", name: "ร้านราดหน้าศรีเพชร", emoji: "🍝" },
+    { id: "padthai", name: "ร้านผัดไทย ศรีเพชร", emoji: "🥘" },
+    { id: "donwai", name: "ตลาดดอนหวาย", emoji: "🛒" },
+    { id: "market77", name: "ตลาด 77", emoji: "🐟" },
+    { id: "bigc3", name: "Big C สาย 3", emoji: "🏬" },
+    { id: "nonggrace", name: "ครัวน้องเกรส", emoji: "🍖" },
   ];
 
-  // รายการอาหารและร้านประจำของคุณแม่
   const DEFAULT_DISHES = [
-    // ข้าว / จานเดียว
+    // ร้านครัว ฉวาง/ดาวใต้
     {
       id: "m1",
-      name: "ข้าวต้มปลากะพง",
-      categoryId: "rice",
-      restaurant: "ร้านเจ๊หมวย ศรีเพชร",
+      name: "ต้มกะทิใบเหลียง",
+      shopId: "chawang",
+      foodType: "กับข้าว / ของทอด",
       note: "",
-      emoji: "🥣",
+      emoji: "🥬",
       photo: "",
       favorite: true,
     },
     {
       id: "m2",
-      name: "บ๊ะจ่างใส่แปะก๊วย",
-      categoryId: "rice",
-      restaurant: "ตลาดดอนหวาย",
-      note: "ใส่แปะก๊วย",
-      emoji: "🍙",
+      name: "ปลาทูต้มหวาน",
+      shopId: "chawang",
+      foodType: "กับข้าว / ของทอด",
+      note: "",
+      emoji: "🐟",
       photo: "",
-      favorite: false,
+      favorite: true,
     },
     {
       id: "m3",
-      name: "กระเพาะปลา",
-      categoryId: "rice",
-      restaurant: "Big C สาย 3",
+      name: "ปลาทอด",
+      shopId: "chawang",
+      foodType: "กับข้าว / ของทอด",
       note: "",
-      emoji: "🍲",
+      emoji: "🐠",
       photo: "",
       favorite: false,
     },
 
-    // เส้น / ก๋วยเตี๋ยว
+    // ร้านคุณยา
     {
       id: "m4",
       name: "ขนมจีนน้ำยา",
-      categoryId: "noodle",
-      restaurant: "ร้านคุณยา",
+      shopId: "khunya",
+      foodType: "เส้น / ก๋วยเตี๋ยว",
       note: "",
       emoji: "🍜",
       photo: "",
@@ -56,203 +60,213 @@
     },
     {
       id: "m5",
-      name: "เส้นใหญ่เย็นตาโฟลูกชิ้นปลา",
-      categoryId: "noodle",
-      restaurant: "ร้านเจ๊หมวย ศรีเพชร",
-      note: "",
-      emoji: "🍥",
-      photo: "",
-      favorite: true,
-    },
-    {
-      id: "m6",
-      name: "เส้นหมี่น้ำ ไม่ใส่ถั่วงอก",
-      categoryId: "noodle",
-      restaurant: "ร้านก๋วยเตี๋ยวปลา ศรีเพชร",
-      note: "ไม่ใส่ถั่วงอก • 20 บาท",
-      emoji: "🍜",
-      photo: "",
-      favorite: true,
-    },
-    {
-      id: "m7",
-      name: "เส้นใหญ่ผัดซีอิ๊ว",
-      categoryId: "noodle",
-      restaurant: "ร้านราดหน้าศรีเพชร",
-      note: "",
-      emoji: "🍝",
-      photo: "",
-      favorite: false,
-    },
-    {
-      id: "m8",
-      name: "ผัดไทย 3 รส ไม่ใส่พริก",
-      categoryId: "noodle",
-      restaurant: "ร้านผัดไทย ศรีเพชร",
-      note: "ไม่ใส่พริก",
-      emoji: "🥘",
-      photo: "",
-      favorite: false,
-    },
-
-    // กับข้าว / ของทอด
-    {
-      id: "m9",
-      name: "ต้มกะทิใบเหลียง",
-      categoryId: "sidedish",
-      restaurant: "ร้านครัว ฉวาง/ดาวใต้",
-      note: "",
-      emoji: "🥬",
-      photo: "",
-      favorite: true,
-    },
-    {
-      id: "m10",
-      name: "ปลาทูต้มหวาน",
-      categoryId: "sidedish",
-      restaurant: "ร้านครัว ฉวาง/ดาวใต้",
-      note: "",
-      emoji: "🐟",
-      photo: "",
-      favorite: true,
-    },
-    {
-      id: "m11",
-      name: "ปลาทอด",
-      categoryId: "sidedish",
-      restaurant: "ร้านครัว ฉวาง/ดาวใต้",
-      note: "",
-      emoji: "🐠",
-      photo: "",
-      favorite: false,
-    },
-    {
-      id: "m12",
-      name: "ปลากะพงทอดตัวใหญ่",
-      categoryId: "sidedish",
-      restaurant: "ตลาด 77",
-      note: "ตัวใหญ่",
-      emoji: "🐟",
-      photo: "",
-      favorite: true,
-    },
-    {
-      id: "m13",
-      name: "หมูทอด",
-      categoryId: "sidedish",
-      restaurant: "ครัวน้องเกรส",
-      note: "",
-      emoji: "🍖",
-      photo: "",
-      favorite: false,
-    },
-    {
-      id: "m14",
-      name: "ยำมะม่วง",
-      categoryId: "sidedish",
-      restaurant: "ครัวน้องเกรส",
-      note: "",
-      emoji: "🥭",
-      photo: "",
-      favorite: false,
-    },
-
-    // ขนม / ของกินเล่น
-    {
-      id: "m15",
       name: "ข้าวเหนียวเหลืองหน้ากุ้ง",
-      categoryId: "snack",
-      restaurant: "ร้านคุณยา",
+      shopId: "khunya",
+      foodType: "ขนม / ของกินเล่น",
       note: "",
       emoji: "🍤",
       photo: "",
       favorite: true,
     },
     {
-      id: "m16",
+      id: "m6",
       name: "ลูกเดือย (ขนมหวาน)",
-      categoryId: "snack",
-      restaurant: "ร้านคุณยา",
+      shopId: "khunya",
+      foodType: "ขนม / ของกินเล่น",
       note: "ขนมหวาน",
       emoji: "🍮",
       photo: "",
       favorite: false,
     },
     {
-      id: "m17",
+      id: "m7",
       name: "สาคู (ขนมหวาน)",
-      categoryId: "snack",
-      restaurant: "ร้านคุณยา",
+      shopId: "khunya",
+      foodType: "ขนม / ของกินเล่น",
       note: "ขนมหวาน",
       emoji: "🍨",
       photo: "",
       favorite: false,
     },
+
+    // ร้านเจ๊หมวย ศรีเพชร
     {
-      id: "m18",
+      id: "m8",
+      name: "ข้าวต้มปลากะพง",
+      shopId: "jemuay",
+      foodType: "ข้าว / จานเดียว",
+      note: "",
+      emoji: "🥣",
+      photo: "",
+      favorite: true,
+    },
+    {
+      id: "m9",
+      name: "เส้นใหญ่เย็นตาโฟลูกชิ้นปลา",
+      shopId: "jemuay",
+      foodType: "เส้น / ก๋วยเตี๋ยว",
+      note: "",
+      emoji: "🍥",
+      photo: "",
+      favorite: true,
+    },
+
+    // ร้านก๋วยเตี๋ยวปลา ศรีเพชร
+    {
+      id: "m10",
+      name: "เส้นหมี่น้ำ ไม่ใส่ถั่วงอก",
+      shopId: "fishnoodle",
+      foodType: "เส้น / ก๋วยเตี๋ยว",
+      note: "ไม่ใส่ถั่วงอก • 20 บาท",
+      emoji: "🍜",
+      photo: "",
+      favorite: true,
+    },
+
+    // ร้านราดหน้าศรีเพชร
+    {
+      id: "m11",
+      name: "เส้นใหญ่ผัดซีอิ๊ว",
+      shopId: "radna",
+      foodType: "เส้น / ก๋วยเตี๋ยว",
+      note: "",
+      emoji: "🍝",
+      photo: "",
+      favorite: false,
+    },
+
+    // ร้านผัดไทย ศรีเพชร
+    {
+      id: "m12",
+      name: "ผัดไทย 3 รส ไม่ใส่พริก",
+      shopId: "padthai",
+      foodType: "เส้น / ก๋วยเตี๋ยว",
+      note: "ไม่ใส่พริก",
+      emoji: "🥘",
+      photo: "",
+      favorite: false,
+    },
+
+    // ตลาดดอนหวาย
+    {
+      id: "m13",
       name: "หมูทุบ",
-      categoryId: "snack",
-      restaurant: "ตลาดดอนหวาย",
+      shopId: "donwai",
+      foodType: "ขนม / ของกินเล่น",
       note: "",
       emoji: "🥓",
       photo: "",
       favorite: false,
     },
     {
-      id: "m19",
+      id: "m14",
       name: "เม็ดมะม่วงโรยงาดำ",
-      categoryId: "snack",
-      restaurant: "ตลาดดอนหวาย",
+      shopId: "donwai",
+      foodType: "ขนม / ของกินเล่น",
       note: "",
       emoji: "🥜",
       photo: "",
       favorite: false,
     },
     {
-      id: "m20",
+      id: "m15",
       name: "ขนมแป้งไส้มะพร้าวโรยงา",
-      categoryId: "snack",
-      restaurant: "ตลาดดอนหวาย",
+      shopId: "donwai",
+      foodType: "ขนม / ของกินเล่น",
       note: "",
       emoji: "🥥",
       photo: "",
       favorite: false,
     },
     {
-      id: "m21",
+      id: "m16",
       name: "ข้าวตังหน้าหมูหยอง",
-      categoryId: "snack",
-      restaurant: "ตลาดดอนหวาย",
+      shopId: "donwai",
+      foodType: "ขนม / ของกินเล่น",
       note: "",
       emoji: "🍘",
       photo: "",
       favorite: false,
     },
     {
-      id: "m22",
+      id: "m17",
       name: "เมี่ยงคำ",
-      categoryId: "snack",
-      restaurant: "ตลาดดอนหวาย",
+      shopId: "donwai",
+      foodType: "ขนม / ของกินเล่น",
       note: "",
       emoji: "🌿",
       photo: "",
       favorite: false,
     },
     {
-      id: "m23",
+      id: "m18",
+      name: "ถั่วเหลืองเป็นขวด",
+      shopId: "donwai",
+      foodType: "เครื่องดื่ม",
+      note: "",
+      emoji: "🥛",
+      photo: "",
+      favorite: false,
+    },
+    {
+      id: "m19",
       name: "ถั่วทอด",
-      categoryId: "snack",
-      restaurant: "ตลาดดอนหวาย",
+      shopId: "donwai",
+      foodType: "ขนม / ของกินเล่น",
       note: "",
       emoji: "🫘",
       photo: "",
       favorite: false,
     },
     {
+      id: "m20",
+      name: "บ๊ะจ่างใส่แปะก๊วย",
+      shopId: "donwai",
+      foodType: "ข้าว / จานเดียว",
+      note: "ใส่แปะก๊วย",
+      emoji: "🍙",
+      photo: "",
+      favorite: false,
+    },
+
+    // ตลาด 77
+    {
+      id: "m21",
+      name: "ปลากะพงทอดตัวใหญ่",
+      shopId: "market77",
+      foodType: "กับข้าว / ของทอด",
+      note: "ตัวใหญ่",
+      emoji: "🐟",
+      photo: "",
+      favorite: true,
+    },
+    {
+      id: "m22",
+      name: "น้ำฟักทอง",
+      shopId: "market77",
+      foodType: "เครื่องดื่ม",
+      note: "",
+      emoji: "🎃",
+      photo: "",
+      favorite: false,
+    },
+
+    // Big C สาย 3
+    {
+      id: "m23",
+      name: "กระเพาะปลา",
+      shopId: "bigc3",
+      foodType: "ข้าว / จานเดียว",
+      note: "",
+      emoji: "🍲",
+      photo: "",
+      favorite: false,
+    },
+    {
       id: "m24",
       name: "กุยช่ายทอด",
-      categoryId: "snack",
-      restaurant: "Big C สาย 3",
+      shopId: "bigc3",
+      foodType: "ขนม / ของกินเล่น",
       note: "",
       emoji: "🥟",
       photo: "",
@@ -261,54 +275,55 @@
     {
       id: "m25",
       name: "หมูแผ่น",
-      categoryId: "snack",
-      restaurant: "Big C สาย 3",
+      shopId: "bigc3",
+      foodType: "ขนม / ของกินเล่น",
       note: "",
       emoji: "🥓",
       photo: "",
       favorite: false,
     },
 
-    // เครื่องดื่ม
+    // ครัวน้องเกรส
     {
       id: "m26",
-      name: "ถั่วเหลืองเป็นขวด",
-      categoryId: "drink",
-      restaurant: "ตลาดดอนหวาย",
+      name: "ยำมะม่วง",
+      shopId: "nonggrace",
+      foodType: "กับข้าว / ของทอด",
       note: "",
-      emoji: "🥛",
+      emoji: "🥭",
       photo: "",
       favorite: false,
     },
     {
       id: "m27",
-      name: "น้ำฟักทอง",
-      categoryId: "drink",
-      restaurant: "ตลาด 77",
+      name: "หมูทอด",
+      shopId: "nonggrace",
+      foodType: "กับข้าว / ของทอด",
       note: "",
-      emoji: "🎃",
+      emoji: "🍖",
       photo: "",
       favorite: false,
     },
   ];
 
   let state = loadState();
-  let activeCategory = "all"; // 'all' | categoryId | 'favorites'
+  let activeShop = "chawang"; // shopId | 'all' | 'favorites'
   let caregiverMode = false;
   let voiceEnabled = true;
   let selectedIds = new Set();
   let pendingPhotoDataUrl = "";
   let quickCameraTargetDishId = null;
   let searchQuery = "";
-  let restaurantFilter = "";
 
   // DOM References
-  const categoryNav = document.getElementById("categoryNav");
+  const shopNav = document.getElementById("shopNav");
   const menuGrid = document.getElementById("menuGrid");
   const emptyState = document.getElementById("emptyState");
-  const currentCategoryTitle = document.getElementById("currentCategoryTitle");
+  const currentShopTitle = document.getElementById("currentShopTitle");
   const dishCountBadge = document.getElementById("dishCountBadge");
+  const addDishInShopBtn = document.getElementById("addDishInShopBtn");
 
+  const quickAddDishBtn = document.getElementById("quickAddDishBtn");
   const voiceToggleBtn = document.getElementById("voiceToggleBtn");
   const voiceToggleIcon = document.getElementById("voiceToggleIcon");
   const voiceToggleLabel = document.getElementById("voiceToggleLabel");
@@ -318,7 +333,6 @@
   const exitCaregiverBtn = document.getElementById("exitCaregiverBtn");
   const filterRow = document.getElementById("filterRow");
   const searchInput = document.getElementById("searchInput");
-  const restaurantFilterEl = document.getElementById("restaurantFilter");
 
   const selectionTray = document.getElementById("selectionTray");
   const selectedCountBadge = document.getElementById("selectedCountBadge");
@@ -337,9 +351,10 @@
   const dishForm = document.getElementById("dishForm");
   const dishIdInput = document.getElementById("dishIdInput");
   const dishNameInput = document.getElementById("dishNameInput");
-  const dishCategoryInput = document.getElementById("dishCategoryInput");
-  const dishRestaurantInput = document.getElementById("dishRestaurantInput");
-  const restaurantSuggestions = document.getElementById("restaurantSuggestions");
+  const dishShopInput = document.getElementById("dishShopInput");
+  const dishTypeInput = document.getElementById("dishTypeInput");
+  const newShopInlineGroup = document.getElementById("newShopInlineGroup");
+  const newShopInlineName = document.getElementById("newShopInlineName");
   const dishNoteInput = document.getElementById("dishNoteInput");
   const dishEmojiInput = document.getElementById("dishEmojiInput");
   const dishFavoriteInput = document.getElementById("dishFavoriteInput");
@@ -349,12 +364,12 @@
   const dishPhotoPreview = document.getElementById("dishPhotoPreview");
   const removePhotoBtn = document.getElementById("removePhotoBtn");
 
-  const manageCategoriesBtn = document.getElementById("manageCategoriesBtn");
-  const categoryModal = document.getElementById("categoryModal");
-  const categoryManageList = document.getElementById("categoryManageList");
-  const addCategoryForm = document.getElementById("addCategoryForm");
-  const newCatEmoji = document.getElementById("newCatEmoji");
-  const newCatName = document.getElementById("newCatName");
+  const manageShopsBtn = document.getElementById("manageShopsBtn");
+  const shopModal = document.getElementById("shopModal");
+  const shopManageList = document.getElementById("shopManageList");
+  const addShopForm = document.getElementById("addShopForm");
+  const newShopEmoji = document.getElementById("newShopEmoji");
+  const newShopName = document.getElementById("newShopName");
 
   const printMenuBtn = document.getElementById("printMenuBtn");
   const exportDataBtn = document.getElementById("exportDataBtn");
@@ -366,7 +381,7 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.categories) && Array.isArray(parsed.dishes)) {
+        if (Array.isArray(parsed.shops) && Array.isArray(parsed.dishes)) {
           return parsed;
         }
       }
@@ -374,7 +389,7 @@
       console.error("Failed to load state:", err);
     }
     return {
-      categories: DEFAULT_CATEGORIES,
+      shops: DEFAULT_SHOPS,
       dishes: DEFAULT_DISHES,
     };
   }
@@ -394,7 +409,7 @@
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = "th-TH";
-      utter.rate = 0.88; // พูดช้าลงเล็กน้อยเพื่อให้ฟังชัด
+      utter.rate = 0.88;
       window.speechSynthesis.speak(utter);
     } catch (err) {
       console.warn("Speech synthesis unavailable:", err);
@@ -411,72 +426,47 @@
     }, 2600);
   }
 
-  function getCategoryById(id) {
-    return state.categories.find((c) => c.id === id);
+  function getShopById(id) {
+    return state.shops.find((s) => s.id === id);
   }
 
-  function getUniqueRestaurants() {
-    const set = new Set();
-    state.dishes.forEach((d) => {
-      if (d.restaurant && d.restaurant.trim()) {
-        set.add(d.restaurant.trim());
-      }
-    });
-    return Array.from(set).sort((a, b) => a.localeCompare(b, "th"));
+  function getShopName(shopId) {
+    return getShopById(shopId)?.name || "ร้านประจำ";
   }
 
-  function renderCategories() {
-    categoryNav.innerHTML = "";
+  function renderShops() {
+    shopNav.innerHTML = "";
 
     const tabs = [
-      { id: "all", name: "ทั้งหมด", emoji: "🍽️" },
-      ...state.categories,
+      ...state.shops,
+      { id: "all", name: "ทุกร้าน", emoji: "🍽️" },
       { id: "favorites", name: "เมนูโปรด", emoji: "⭐" },
     ];
 
     tabs.forEach((tab) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `cat-tab${activeCategory === tab.id ? " active" : ""}`;
-      btn.innerHTML = `<span class="cat-tab-emoji">${escapeHtml(tab.emoji || "🍽️")}</span><span>${escapeHtml(tab.name)}</span>`;
+      btn.className = `cat-tab${activeShop === tab.id ? " active" : ""}`;
+      btn.innerHTML = `<span class="cat-tab-emoji">${escapeHtml(tab.emoji || "🏪")}</span><span>${escapeHtml(tab.name)}</span>`;
       btn.addEventListener("click", () => {
-        activeCategory = tab.id;
-        renderCategories();
+        activeShop = tab.id;
+        renderShops();
         renderMenu();
       });
-      categoryNav.appendChild(btn);
-    });
-  }
-
-  function renderRestaurantFilter() {
-    const restaurants = getUniqueRestaurants();
-    const currentVal = restaurantFilter;
-    restaurantFilterEl.innerHTML = `<option value="">ทุกร้านประจำ</option>`;
-    restaurantSuggestions.innerHTML = "";
-
-    restaurants.forEach((r) => {
-      const opt = document.createElement("option");
-      opt.value = r;
-      opt.textContent = r;
-      if (r === currentVal) opt.selected = true;
-      restaurantFilterEl.appendChild(opt);
-
-      const sug = document.createElement("option");
-      sug.value = r;
-      restaurantSuggestions.appendChild(sug);
+      shopNav.appendChild(btn);
     });
   }
 
   function getFilteredDishes() {
     return state.dishes.filter((dish) => {
-      if (activeCategory === "favorites" && !dish.favorite) return false;
-      if (activeCategory !== "favorites" && activeCategory !== "all" && dish.categoryId !== activeCategory) {
+      if (activeShop === "favorites" && !dish.favorite) return false;
+      if (activeShop !== "favorites" && activeShop !== "all" && dish.shopId !== activeShop) {
         return false;
       }
-      if (restaurantFilter && dish.restaurant !== restaurantFilter) return false;
       if (searchQuery) {
         const q = searchQuery.toLowerCase();
-        const hay = `${dish.name} ${dish.restaurant} ${dish.note || ""}`.toLowerCase();
+        const shopName = getShopName(dish.shopId);
+        const hay = `${dish.name} ${shopName} ${dish.foodType || ""} ${dish.note || ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -486,13 +476,16 @@
   function renderMenu() {
     const dishes = getFilteredDishes();
 
-    if (activeCategory === "favorites") {
-      currentCategoryTitle.textContent = "⭐ เมนูโปรดของแม่";
-    } else if (activeCategory === "all") {
-      currentCategoryTitle.textContent = "🍽️ เมนูทั้งหมด";
+    if (activeShop === "favorites") {
+      currentShopTitle.textContent = "⭐ เมนูโปรดของแม่";
+      addDishInShopBtn.textContent = "＋ เพิ่มเมนูใหม่";
+    } else if (activeShop === "all") {
+      currentShopTitle.textContent = "🍽️ เมนูทุกร้าน";
+      addDishInShopBtn.textContent = "＋ เพิ่มเมนูใหม่";
     } else {
-      const cat = getCategoryById(activeCategory);
-      currentCategoryTitle.textContent = cat ? `${cat.emoji} ${cat.name}` : "เมนูอาหาร";
+      const shop = getShopById(activeShop);
+      currentShopTitle.textContent = shop ? `${shop.emoji} ${shop.name}` : "เมนูอาหาร";
+      addDishInShopBtn.textContent = "＋ เพิ่มเมนูในร้านนี้";
     }
 
     dishCountBadge.textContent = `${dishes.length} เมนู`;
@@ -506,6 +499,7 @@
 
     dishes.forEach((dish) => {
       const isSelected = selectedIds.has(dish.id);
+      const shopName = getShopName(dish.shopId);
       const card = document.createElement("article");
       card.className = `dish-card${isSelected ? " selected" : ""}`;
       card.setAttribute("role", "listitem");
@@ -530,7 +524,10 @@
         </div>
         <div class="dish-body">
           <h3 class="dish-name">${escapeHtml(dish.name)}</h3>
-          <div class="dish-restaurant">📍 ${escapeHtml(dish.restaurant || "ร้านประจำ")}</div>
+          <div class="dish-badges-row">
+            <span class="dish-restaurant">📍 ${escapeHtml(shopName)}</span>
+            ${dish.foodType ? `<span class="dish-type-tag">${escapeHtml(dish.foodType)}</span>` : ""}
+          </div>
           ${dish.note ? `<p class="dish-note">${escapeHtml(dish.note)}</p>` : ""}
           <div class="dish-card-footer no-print">
             <button type="button" class="select-dish-btn">
@@ -549,7 +546,6 @@
         </div>
       `;
 
-      // Clicking the card toggles selection (unless clicking caregiver, camera, or speak buttons)
       card.addEventListener("click", (e) => {
         if (
           e.target.closest(".caregiver-card-actions") ||
@@ -573,7 +569,7 @@
 
       card.querySelector(".speak-btn").addEventListener("click", (e) => {
         e.stopPropagation();
-        speakThai(`${dish.name} จาก${dish.restaurant || "ร้านประจำ"}`);
+        speakThai(`${dish.name} จาก${shopName}`);
       });
 
       if (caregiverMode) {
@@ -587,7 +583,6 @@
             state.dishes = state.dishes.filter((d) => d.id !== dish.id);
             selectedIds.delete(dish.id);
             saveState();
-            renderRestaurantFilter();
             renderMenu();
             renderSelectionTray();
             showToast("ลบเมนูเรียบร้อยแล้ว");
@@ -638,7 +633,7 @@
             <div class="order-item-thumb">${thumb}</div>
             <div class="order-item-info">
               <div class="order-item-name">${escapeHtml(d.name)}</div>
-              <div class="order-item-meta">📍 ${escapeHtml(d.restaurant || "ร้านประจำ")}</div>
+              <div class="order-item-meta">📍 ${escapeHtml(getShopName(d.shopId))}</div>
               ${d.note ? `<div class="order-item-meta">📝 ${escapeHtml(d.note)}</div>` : ""}
             </div>
           </div>
@@ -653,15 +648,27 @@
     const selectedDishes = state.dishes.filter((d) => selectedIds.has(d.id));
     if (selectedDishes.length === 0) return;
 
-    const lines = ["🍽️ เมนูที่แม่เลือกวันนี้:"];
-    selectedDishes.forEach((d, idx) => {
-      lines.push(`${idx + 1}. ${d.name} (${d.restaurant || "ร้านประจำ"})${d.note ? ` — ${d.note}` : ""}`);
+    // Group order by shop for super easy buying!
+    const grouped = new Map();
+    selectedDishes.forEach((d) => {
+      const shopName = getShopName(d.shopId);
+      if (!grouped.has(shopName)) grouped.set(shopName, []);
+      grouped.get(shopName).push(d);
     });
+
+    const lines = ["🍽️ เมนูที่แม่เลือกวันนี้:"];
+    grouped.forEach((dishes, shopName) => {
+      lines.push(`\n📍 ${shopName}`);
+      dishes.forEach((d) => {
+        lines.push(`  - ${d.name}${d.note ? ` (${d.note})` : ""}`);
+      });
+    });
+
     const text = lines.join("\n");
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(
-        () => showToast("คัดลอกรายการเรียบร้อย เอาไปวางใน LINE ได้เลยครับ"),
+        () => showToast("คัดลอกรายการแยกตามร้านเรียบร้อย เอาไปวางใน LINE ได้เลยครับ"),
         () => fallbackCopy(text)
       );
     } else {
@@ -676,7 +683,7 @@
     ta.select();
     document.execCommand("copy");
     document.body.removeChild(ta);
-    showToast("คัดลอกรายการเรียบร้อย เอาไปวางใน LINE ได้เลยครับ");
+    showToast("คัดลอกรายการแยกตามร้านเรียบร้อย เอาไปวางใน LINE ได้เลยครับ");
   }
 
   // Caregiver Mode Toggle
@@ -685,26 +692,37 @@
     caregiverBar.classList.toggle("hidden", !enabled);
     filterRow.classList.toggle("hidden", !enabled);
     caregiverModeBtn.classList.toggle("active", enabled);
-    caregiverModeBtn.textContent = enabled ? "✓ โหมดคนดูแล" : "⚙️ จัดการเมนู";
+    caregiverModeBtn.textContent = enabled ? "✓ โหมดคนดูแล" : "⚙️ จัดการ";
     if (!enabled) {
       searchQuery = "";
-      restaurantFilter = "";
       searchInput.value = "";
-      restaurantFilterEl.value = "";
     }
     renderMenu();
   }
 
   // Dish Add / Edit Modal
-  function populateCategorySelect(selectedCatId) {
-    dishCategoryInput.innerHTML = state.categories
+  function populateShopSelect(selectedShopId) {
+    const options = state.shops
       .map(
-        (c) =>
-          `<option value="${escapeHtml(c.id)}"${c.id === selectedCatId ? " selected" : ""}>${escapeHtml(
-            c.emoji
-          )} ${escapeHtml(c.name)}</option>`
+        (s) =>
+          `<option value="${escapeHtml(s.id)}"${s.id === selectedShopId ? " selected" : ""}>${escapeHtml(
+            s.emoji
+          )} ${escapeHtml(s.name)}</option>`
       )
       .join("");
+    dishShopInput.innerHTML = `${options}<option value="__new__">＋ เพิ่มร้านใหม่...</option>`;
+    toggleInlineNewShop();
+  }
+
+  function toggleInlineNewShop() {
+    const isNew = dishShopInput.value === "__new__";
+    newShopInlineGroup.classList.toggle("hidden", !isNew);
+    newShopInlineName.required = isNew;
+    if (isNew) {
+      newShopInlineName.focus();
+    } else {
+      newShopInlineName.value = "";
+    }
   }
 
   function updatePhotoPreview(dataUrl) {
@@ -722,16 +740,16 @@
     dishForm.reset();
     dishCameraInput.value = "";
     dishPhotoInput.value = "";
-    const defaultCat =
-      dish?.categoryId ||
-      (activeCategory !== "favorites" && activeCategory !== "all" ? activeCategory : state.categories[0]?.id || "");
-    populateCategorySelect(defaultCat);
+    const defaultShop =
+      dish?.shopId ||
+      (activeShop !== "favorites" && activeShop !== "all" ? activeShop : state.shops[0]?.id || "");
+    populateShopSelect(defaultShop);
 
     if (dish) {
       dishModalTitle.textContent = "แก้ไขเมนูอาหาร";
       dishIdInput.value = dish.id;
       dishNameInput.value = dish.name;
-      dishRestaurantInput.value = dish.restaurant || "";
+      dishTypeInput.value = dish.foodType || "ข้าว / จานเดียว";
       dishNoteInput.value = dish.note || "";
       dishEmojiInput.value = dish.emoji || "";
       dishFavoriteInput.checked = Boolean(dish.favorite);
@@ -739,6 +757,7 @@
     } else {
       dishModalTitle.textContent = "เพิ่มเมนูใหม่ให้แม่";
       dishIdInput.value = "";
+      dishTypeInput.value = "ข้าว / จานเดียว";
       dishEmojiInput.value = "🍽️";
       dishFavoriteInput.checked = false;
       updatePhotoPreview("");
@@ -770,40 +789,40 @@
     });
   }
 
-  // Category Management Modal
-  function renderCategoryManageList() {
-    categoryManageList.innerHTML = "";
-    state.categories.forEach((cat) => {
-      const count = state.dishes.filter((d) => d.categoryId === cat.id).length;
+  // Shop Management Modal
+  function renderShopManageList() {
+    shopManageList.innerHTML = "";
+    state.shops.forEach((shop) => {
+      const count = state.dishes.filter((d) => d.shopId === shop.id).length;
       const row = document.createElement("div");
       row.className = "cat-manage-item";
       row.innerHTML = `
         <div>
-          <strong>${escapeHtml(cat.emoji)} ${escapeHtml(cat.name)}</strong>
+          <strong>${escapeHtml(shop.emoji)} ${escapeHtml(shop.name)}</strong>
           <span style="color: var(--text-muted); margin-left: 8px;">(${count} เมนู)</span>
         </div>
-        <button type="button" class="btn btn-danger" style="padding: 6px 12px; font-size: 0.9rem;">ลบหมวด</button>
+        <button type="button" class="btn btn-danger" style="padding: 6px 12px; font-size: 0.9rem;">ลบร้าน</button>
       `;
       row.querySelector("button").addEventListener("click", () => {
-        if (state.categories.length <= 1) {
-          showToast("ต้องมีอย่างน้อย 1 หมวดหมู่ครับ");
+        if (state.shops.length <= 1) {
+          showToast("ต้องมีอย่างน้อย 1 ร้านครับ");
           return;
         }
-        if (count > 0 && !confirm(`หมวด "${cat.name}" มีอาหารอยู่ ${count} เมนู หากลบจะย้ายไปหมวดแรกแทน ยืนยันไหมครับ?`)) {
+        if (count > 0 && !confirm(`ร้าน "${shop.name}" มีอาหารอยู่ ${count} เมนู หากลบจะย้ายไปร้านแรกแทน ยืนยันไหมครับ?`)) {
           return;
         }
-        state.categories = state.categories.filter((c) => c.id !== cat.id);
-        const fallbackCatId = state.categories[0].id;
+        state.shops = state.shops.filter((s) => s.id !== shop.id);
+        const fallbackShopId = state.shops[0].id;
         state.dishes.forEach((d) => {
-          if (d.categoryId === cat.id) d.categoryId = fallbackCatId;
+          if (d.shopId === shop.id) d.shopId = fallbackShopId;
         });
-        if (activeCategory === cat.id) activeCategory = "all";
+        if (activeShop === shop.id) activeShop = fallbackShopId;
         saveState();
-        renderCategoryManageList();
-        renderCategories();
+        renderShopManageList();
+        renderShops();
         renderMenu();
       });
-      categoryManageList.appendChild(row);
+      shopManageList.appendChild(row);
     });
   }
 
@@ -820,13 +839,17 @@
   voiceToggleBtn.addEventListener("click", () => {
     voiceEnabled = !voiceEnabled;
     voiceToggleIcon.textContent = voiceEnabled ? "🔊" : "🔇";
-    voiceToggleLabel.textContent = voiceEnabled ? "อ่านออกเสียง: เปิด" : "อ่านออกเสียง: ปิด";
+    voiceToggleLabel.textContent = voiceEnabled ? "เสียงอ่าน: เปิด" : "เสียงอ่าน: ปิด";
     if (voiceEnabled) {
       speakThai("เปิดเสียงอ่านชื่ออาหารแล้วครับ");
     } else if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
   });
+
+  quickAddDishBtn.addEventListener("click", () => openDishModal(null));
+  addDishInShopBtn.addEventListener("click", () => openDishModal(null));
+  addDishBtn.addEventListener("click", () => openDishModal(null));
 
   caregiverModeBtn.addEventListener("click", () => setCaregiverMode(!caregiverMode));
   exitCaregiverBtn.addEventListener("click", () => setCaregiverMode(false));
@@ -836,10 +859,7 @@
     renderMenu();
   });
 
-  restaurantFilterEl.addEventListener("change", (e) => {
-    restaurantFilter = e.target.value;
-    renderMenu();
-  });
+  dishShopInput.addEventListener("change", toggleInlineNewShop);
 
   viewOrderBtn.addEventListener("click", openOrderModal);
   clearSelectionBtn.addEventListener("click", () => {
@@ -855,8 +875,6 @@
     renderMenu();
     renderSelectionTray();
   });
-
-  addDishBtn.addEventListener("click", () => openDishModal(null));
 
   async function handleModalPhotoFile(file) {
     if (!file) return;
@@ -903,12 +921,25 @@
 
   dishForm.addEventListener("submit", (e) => {
     e.preventDefault();
+    let shopId = dishShopInput.value;
+
+    if (shopId === "__new__") {
+      const customShopName = newShopInlineName.value.trim();
+      if (!customShopName) return;
+      shopId = `shop_${Date.now()}`;
+      state.shops.push({
+        id: shopId,
+        name: customShopName,
+        emoji: "🏪",
+      });
+    }
+
     const id = dishIdInput.value || `d_${Date.now()}`;
     const payload = {
       id,
       name: dishNameInput.value.trim(),
-      categoryId: dishCategoryInput.value,
-      restaurant: dishRestaurantInput.value.trim(),
+      shopId,
+      foodType: dishTypeInput.value,
       note: dishNoteInput.value.trim(),
       emoji: dishEmojiInput.value.trim() || "🍽️",
       photo: pendingPhotoDataUrl,
@@ -921,47 +952,45 @@
       showToast("อัปเดตเมนูเรียบร้อยแล้ว");
     } else {
       state.dishes.unshift(payload);
+      activeShop = shopId;
       showToast("เพิ่มเมนูใหม่เรียบร้อยแล้ว");
     }
 
     saveState();
     dishModal.classList.add("hidden");
-    renderRestaurantFilter();
+    renderShops();
     renderMenu();
     renderSelectionTray();
   });
 
-  manageCategoriesBtn.addEventListener("click", () => {
-    renderCategoryManageList();
-    categoryModal.classList.remove("hidden");
+  manageShopsBtn.addEventListener("click", () => {
+    renderShopManageList();
+    shopModal.classList.remove("hidden");
   });
 
-  addCategoryForm.addEventListener("submit", (e) => {
+  addShopForm.addEventListener("submit", (e) => {
     e.preventDefault();
-    const name = newCatName.value.trim();
+    const name = newShopName.value.trim();
     if (!name) return;
-    const emoji = newCatEmoji.value.trim() || "🍽️";
-    state.categories.push({
-      id: `cat_${Date.now()}`,
-      name,
-      emoji,
-    });
-    newCatName.value = "";
-    newCatEmoji.value = "";
+    const emoji = newShopEmoji.value.trim() || "🏪";
+    const newId = `shop_${Date.now()}`;
+    state.shops.push({ id: newId, name, emoji });
+    newShopName.value = "";
+    newShopEmoji.value = "";
     saveState();
-    renderCategoryManageList();
-    renderCategories();
-    showToast("เพิ่มหมวดหมู่ใหม่เรียบร้อยแล้ว");
+    renderShopManageList();
+    renderShops();
+    showToast("เพิ่มร้านประจำใหม่เรียบร้อยแล้ว");
   });
 
   printMenuBtn.addEventListener("click", () => {
-    const prevCat = activeCategory;
-    activeCategory = "all";
-    renderCategories();
+    const prevShop = activeShop;
+    activeShop = "all";
+    renderShops();
     renderMenu();
     window.print();
-    activeCategory = prevCat;
-    renderCategories();
+    activeShop = prevShop;
+    renderShops();
     renderMenu();
   });
 
@@ -983,15 +1012,14 @@
     reader.onload = () => {
       try {
         const parsed = JSON.parse(reader.result);
-        if (!Array.isArray(parsed.categories) || !Array.isArray(parsed.dishes)) {
+        if (!Array.isArray(parsed.shops) || !Array.isArray(parsed.dishes)) {
           throw new Error("Invalid format");
         }
         state = parsed;
         selectedIds.clear();
-        activeCategory = "favorites";
+        activeShop = state.shops[0]?.id || "all";
         saveState();
-        renderCategories();
-        renderRestaurantFilter();
+        renderShops();
         renderMenu();
         renderSelectionTray();
         showToast("นำเข้าข้อมูลเมนูเรียบร้อยแล้ว");
@@ -1011,15 +1039,14 @@
     });
   });
 
-  [orderModal, dishModal, categoryModal].forEach((modal) => {
+  [orderModal, dishModal, shopModal].forEach((modal) => {
     modal.addEventListener("click", (e) => {
       if (e.target === modal) modal.classList.add("hidden");
     });
   });
 
   // Initial Render
-  renderCategories();
-  renderRestaurantFilter();
+  renderShops();
   renderMenu();
   renderSelectionTray();
 })();
